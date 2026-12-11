@@ -1,0 +1,47 @@
+(defun first-button(current-display)
+  (parse-integer (write-to-string current-display :base 8)))
+(defun second-button(current-display)
+  (parse-integer (concatenate 'string (write-to-string current-display) "7")))
+(defun third-button(current-display)
+  (parse-integer (substitute #\5 #\0 (write-to-string current-display))))
+(defun fourth-button(current-display)
+  (* current-display 7))
+(defun fifth-button(current-display)
+  (floor current-display 3))
+(defun sixth-button(current-display)
+  (parse-integer (substitute #\9 #\1 (write-to-string current-display))))
+(defun seventh-button(current-display)
+  (* 6 current-display))
+(defun eighth-button(current-display)
+  (let* ((display-string (write-to-string current-display))
+	 (bskpd-string (subseq display-string 0 (- (length display-string) 1))))
+    (if (= (length bskpd-string) 0)
+	0
+	(parse-integer bskpd-string))))
+(defun ninth-button(current-display)
+  (parse-integer (concatenate 'string (write-to-string current-display) "1")))
+
+(defparameter *buttons* '(first-button second-button third-button fourth-button fifth-button sixth-button seventh-button eighth-button ninth-button))
+
+(defun button-masher(input &optional press-limit (seen (make-hash-table)) (presses-used 0))
+  (when (if (null press-limit)
+            (null (gethash input seen))
+            (< presses-used (gethash input seen (+ press-limit 1))))
+    (setf (gethash input seen) presses-used)
+    (when (or (null press-limit) (< presses-used press-limit))
+      (loop for button in *buttons*
+            for next = (funcall button input)
+            when (<= 0 next 9999)
+              do (button-masher next press-limit seen (+ presses-used 1)))))
+  seen)
+
+(defun sum-displays(seen)
+  (loop for display from 0 to 9999
+        when (gethash display seen)
+          sum display))
+
+(defun problem-one()
+  (sum-displays (button-masher 0 3)))
+
+(defun problem-two()
+  (sum-displays (button-masher 0)))
