@@ -1,19 +1,15 @@
 (require "asdf")
 
-(defparameter colour-distance-alist '((#\r 0)
-				      (#\o 1)
-				      (#\y 2)
-				      (#\g 3)
-				      (#\b 4)
-				      (#\v 5)))
+(defparameter input-positions
+  (loop for c across (uiop:read-file-line "input.txt")
+	collect (position c "roygbv")))
 
-(defparameter input-colours (uiop:read-file-line "input.txt"))
-
-(defun distance(current next)
-  (+ (mod (- next current 1) 6) 1))
+(defun distance(from to)
+  (if (> to from)
+      (- to from)
+      (+ (- 6 from) to))) ; I realise this is a subset of mod, however it is both faster (no division) and more readable hence why I didn't just use (mod)
 
 (defun problem-implemenetation()
-  (loop for current = 0 then next
-	for c across input-colours
-	for next = (second (assoc c colour-distance-alist))
-	sum (distance current next)))
+  (loop for from in (cons 0 input-positions)
+	for to in input-positions
+	sum (distance from to)))
