@@ -9,15 +9,12 @@
 	(width (array-dimension grid 1))
 	(trees (trees-from-grid grid)))
     (loop for (x y) in trees
-	  sum (loop
-		for d from 1 to (min
-				 (- height y 1)
-				 (- width x 1))
-		count (and
-		       (char= (aref grid y (+ x d)) #\#)
-		       (char= (aref grid (+ y d) x) #\#)
-		       (char= (aref grid (+ y d) (+ x d)) #\#))))))
-
+	  sum (loop for a from 1 to (min (- height y 1) (- width x 1))
+		    sum (loop for b from 0 to (min x (- height a y 1)) ; for part 1 b must always be 0
+			      count (and
+				     (char= (aref grid (+ y b) (+ x a)) #\#)
+				     (char= (aref grid (+ y a) (- x b)) #\#)
+				     (char= (aref grid (+ y a b) (- (+ x a) b)) #\#)))))))
 
 (defun trees-from-grid(grid)
   (let ((height (array-dimension grid 0))
